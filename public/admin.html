@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>داشبورد مدیریت - پاستانو</title>
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    :root{--sidebar:240px}
+    .admin-layout{display:flex;min-height:100vh}
+    .sidebar{width:var(--sidebar);background:linear-gradient(180deg,var(--primary-dark),var(--primary));padding:16px;position:fixed;top:0;right:0;height:100vh;overflow-y:auto;z-index:100}
+    .sidebar-logo{text-align:center;padding:10px 0 16px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:12px}
+    .sidebar-logo img{width:40px;height:40px;border-radius:50%;border:2px solid var(--gold);margin-bottom:6px}
+    .sidebar-logo h3{color:var(--white);font-size:1rem;font-weight:800}
+    .sidebar-logo span{color:var(--gold-light);font-size:.65rem;letter-spacing:3px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:10px 14px;color:rgba(255,255,255,.7);border-radius:8px;cursor:pointer;transition:.3s;font-size:.82rem;font-weight:500;margin-bottom:4px;text-decoration:none}
+    .nav-item:hover,.nav-item.active{background:rgba(255,255,255,.1);color:var(--white)}
+    .nav-item svg{width:18px;height:18px;flex-shrink:0}
+    .main-area{margin-right:var(--sidebar);flex:1;padding:20px;background:var(--cream);min-height:100vh}
+    .admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;padding:14px 20px;background:var(--white);border-radius:var(--radius);box-shadow:var(--shadow)}
+    .admin-header h1{font-size:1.2rem;font-weight:800;color:var(--text)}
+    .content-section{display:none}
+    .content-section.active{display:block}
+    .admin-card{background:var(--white);border-radius:var(--radius);padding:20px;margin-bottom:20px;box-shadow:var(--shadow)}
+    .admin-card h3{font-size:1rem;font-weight:700;color:var(--text);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid rgba(var(--primary-rgb),.1)}
+    .inline-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .form-control{width:100%;padding:10px 12px;font-family:'Vazirmatn',sans-serif;border:2px solid #e0e0e0;border-radius:8px;font-size:.82rem;transition:.3s;direction:rtl;background:var(--cream)}
+    .form-control:focus{border-color:var(--primary);outline:none;box-shadow:0 0 0 3px rgba(var(--primary-rgb),.1)}
+    .btn-sm{padding:8px 16px;font-size:.78rem}
+    table{width:100%;border-collapse:collapse;font-size:.8rem}
+    th{background:rgba(var(--primary-rgb),.06);padding:10px 12px;text-align:right;font-weight:700;color:var(--text);border-bottom:2px solid rgba(var(--primary-rgb),.1)}
+    td{padding:10px 12px;border-bottom:1px solid #eee;color:var(--text-sec)}
+    tr:hover td{background:var(--cream)}
+    .badge{padding:3px 10px;border-radius:50px;font-size:.68rem;font-weight:600;display:inline-block}
+    .badge-gold{background:rgba(201,168,76,.15);color:var(--gold-dark)}
+    .sort-search{display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+    .sort-search input,.sort-search select{padding:8px 12px;border:2px solid #e0e0e0;border-radius:8px;font-family:'Vazirmatn',sans-serif;font-size:.78rem}
+    .sort-search input:focus,.sort-search select:focus{border-color:var(--primary);outline:none}
+    .job-list-item{display:flex;align-items:center;justify-content:space-between;padding:10px;background:var(--cream);border-radius:8px;margin-bottom:6px}
+    .job-list-item .job-info{flex:1}
+    .question-item{display:flex;gap:8px;margin-bottom:6px;align-items:flex-start}
+    .question-item textarea{flex:1;padding:8px;border:1px solid #ddd;border-radius:6px;font-family:'Vazirmatn',sans-serif;font-size:.78rem;resize:vertical;min-height:45px}
+    .json-preview{background:#1a1a2e;color:#e0e0e0;padding:16px;border-radius:8px;font-size:.72rem;font-family:monospace;max-height:400px;overflow:auto;white-space:pre-wrap;direction:ltr;text-align:left}
+    .modal-lg{max-width:700px;max-height:85vh;overflow-y:auto;text-align:right}
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+    .stat-item{text-align:center;padding:16px;background:var(--cream);border-radius:8px}
+    .stat-num{font-size:1.8rem;font-weight:800;color:var(--primary)}
+    .stat-label{font-size:.75rem;color:var(--text-sec);margin-top:4px}
+    @media(max-width:768px){
+      :root{--sidebar:56px}
+      .sidebar{padding:8px}
+      .sidebar-logo h3,.sidebar-logo span,.nav-item span{display:none}
+      .nav-item{justify-content:center;padding:8px}
+      .main-area{margin-right:56px;padding:12px}
+      .inline-form{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <nav class="sidebar">
+      <div class="sidebar-logo"><img src="/assets/logo.jpg" alt="" onerror="this.style.display='none'"><h3>پاستانو</h3><span>مدیریت</span></div>
+      <a class="nav-item active" onclick="showSec('dashboard')" data-sec="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg><span>داشبورد</span></a>
+      <a class="nav-item" onclick="showSec('apps')" data-sec="apps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><span>درخواست‌ها</span></a>
+      <a class="nav-item" onclick="showSec('brand')" data-sec="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span>برندینگ</span></a>
+      <a class="nav-item" onclick="showSec('jobs')" data-sec="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg><span>شغل‌ها</span></a>
+      <a class="nav-item" onclick="showSec('qs')" data-sec="qs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg><span>سوالات</span></a>
+      <a class="nav-item" onclick="showSec('export')" data-sec="export"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>خروجی</span></a>
+    </nav>
+    
+    <div class="main-area">
+      <div class="admin-header"><h1>داشبورد مدیریت پاستانو</h1><span class="stat-badge" id="totalApps">0 درخواست</span></div>
+      
+      <div class="content-section active" id="sec-dashboard">
+        <div class="admin-card"><h3>آمار کلی</h3><div class="stats-grid" id="statsGrid"></div></div>
+        <div class="admin-card"><h3>آخرین درخواست‌ها</h3><div id="recentApps"></div></div>
+      </div>
+      
+      <div class="content-section" id="sec-apps">
+        <div class="admin-card">
+          <h3>مدیریت درخواست‌ها</h3>
+          <div class="sort-search"><input type="text" id="searchApps" placeholder="جستجو..." oninput="renderApps()" style="flex:1"><select id="jobFilter" onchange="renderApps()"><option value="">همه</option></select></div>
+          <div style="overflow-x:auto"><table><thead><tr><th>نام</th><th>تماس</th><th>سمت</th><th>تاریخ</th><th>عملیات</th></tr></thead><tbody id="appsBody"></tbody></table></div>
+        </div>
+      </div>
+      
+      <div class="content-section" id="sec-brand">
+        <div class="admin-card">
+          <h3>اطلاعات برند</h3>
+          <div class="inline-form">
+            <div><label>نام برند</label><input class="form-control" id="brandName"></div>
+            <div><label>نام انگلیسی</label><input class="form-control" id="brandNameEn"></div>
+            <div style="grid-column:span 2"><label>شعار</label><input class="form-control" id="brandTagline"></div>
+            <div><label>پیام خوش‌آمد</label><textarea class="form-control" id="brandWelcome" rows="2"></textarea></div>
+            <div><label>زمان تقریبی</label><input class="form-control" id="brandTime"></div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>رنگ‌ها</h3>
+          <div style="display:flex;gap:20px">
+            <div><label>رنگ اصلی:</label><input type="color" id="primaryColor" value="#5D0102"></div>
+            <div><label>رنگ ثانویه:</label><input type="color" id="secondaryColor" value="#C9A84C"></div>
+          </div>
+        </div>
+        <div class="admin-card">
+          <h3>آپلود فایل</h3>
+          <div style="display:flex;gap:12px;flex-wrap:wrap">
+            <div><label>لوگو:</label><input type="file" id="logoUpload" accept="image/*" onchange="uploadBrand('logo')"></div>
+            <div><label>پترن:</label><input type="file" id="patternUpload" accept="image/*" onchange="uploadBrand('pattern')"></div>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="saveBrand()">ذخیره برندینگ</button>
+      </div>
+      
+      <div class="content-section" id="sec-jobs">
+        <div class="admin-card"><h3>مدیریت شغل‌ها</h3><div id="jobsList"></div><button class="btn btn-secondary btn-sm" onclick="addJob()" style="margin-top:12px">+ شغل جدید</button></div>
+        <button class="btn btn-primary btn-sm" onclick="saveJobs()">ذخیره شغل‌ها</button>
+      </div>
+      
+      <div class="content-section" id="sec-qs">
+        <div class="admin-card"><h3>سوالات عمومی</h3><div id="generalQs"></div><button class="btn btn-secondary btn-sm" onclick="addGenQ()" style="margin-top:8px">+ سوال عمومی</button></div>
+        <div class="admin-card"><h3>سوالات تخصصی</h3><div id="jobQsEditor"></div></div>
+        <button class="btn btn-primary btn-sm" onclick="saveQs()">ذخیره سوالات</button>
+      </div>
+      
+      <div class="content-section" id="sec-export">
+        <div class="admin-card">
+          <h3>خروجی</h3>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a href="/api/export/csv" class="btn btn-primary btn-sm">دانلود CSV</a>
+            <button class="btn btn-secondary btn-sm" onclick="exportJSON()">دانلود JSON</button>
+            <button class="btn btn-danger btn-sm" onclick="clearAll()">پاک کردن همه</button>
+          </div>
+        </div>
+        <div class="admin-card"><h3>پیش‌نمایش</h3><div class="json-preview" id="jsonPreview"></div></div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal-content modal-lg" id="detailContent"></div>
+  </div>
+  
+  <script src="js/admin.js"></script>
+</body>
+</html>
